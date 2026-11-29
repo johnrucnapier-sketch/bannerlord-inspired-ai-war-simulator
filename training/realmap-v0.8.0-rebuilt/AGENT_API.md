@@ -106,7 +106,7 @@
 
 ## 运行和记录
 
-八国默认进程命令见 [README](README.md)。自定义比赛可将下例保存为本目录下的 `run_custom.py`，然后运行 `python run_custom.py`。它为所选两国分别启动独立进程，关闭文化特性：
+九国默认进程命令见 [README](README.md)。自定义比赛可将下例保存为本目录下的 `run_custom.py`，然后运行 `python run_custom.py`。它为所选两国分别启动独立进程，关闭文化特性：
 
 ```python
 import sys
@@ -128,7 +128,7 @@ run_match(
 )
 ```
 
-省略 `nations` 时默认八国，必须提供八个 argv 数组，例如 `[agent.copy() for _ in range(8)]`。每个数组都可以指向不同的本地策略入口；数组顺序与国家 ID 一致。argv 不经 shell 解释，`sys.executable` 保证子进程使用当前虚拟环境。
+省略 `nations` 时默认九国（含诺德），必须提供九个 argv 数组，例如 `[agent.copy() for _ in range(9)]`。每个数组都可以指向不同的本地策略入口；数组顺序与国家 ID 一致。argv 不经 shell 解释，`sys.executable` 保证子进程使用当前虚拟环境。
 
 也可使用 `python -m aiwar.match --help` 所列的 `--agents` JSON 数组、`--nations`、`--config` 参数。不同终端的引号转义可能不同，复杂设置建议使用上述 Python API。`--timeout` 或 `timeout` 设置现实秒决策预算，公平比较时各方必须一致。输出目录必须不存在。
 

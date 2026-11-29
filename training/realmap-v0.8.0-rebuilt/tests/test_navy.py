@@ -143,5 +143,46 @@ class PortAndTransitTests(unittest.TestCase):
         self.assertIn('封锁', out.get('error',''))
 
 
+
+class NordNationTests(unittest.TestCase):
+    def test_nord_initializes_as_ninth_nation_with_shore_access(self):
+        w=World(11,dict(mode='realmap',bandit_cap=0,auto_city_service=False,
+                        culture_traits=False,militia_mobilization=False,navy_enabled=True))
+        self.assertEqual(w.cfg['nations'][-1],'nord')
+        self.assertEqual(len(w.nations),9)
+        nord=next(n for n in w.nations.values() if n['kingdom']=='nord')
+        self.assertEqual(nord['name'],'诺德')
+        self.assertEqual(nord['culture'],'nord')
+        self.assertEqual(sum(c['nation']==nord['id'] for c in w.cities.values()),13)
+        self.assertEqual(sum(v['nation']==nord['id'] for v in w.villages.values()),34)
+        clans=[c for c in w.map_clans.values() if c['kingdom']=='nord']
+        self.assertEqual(len(clans),9)
+        by_id={c['id']:c for c in clans}
+        self.assertEqual(by_id['clan_nord_1']['name'],'Throsniring')
+        self.assertEqual(by_id['clan_nord_1']['tier'],6)
+        self.assertEqual(by_id['clan_nord_1']['initial_home_settlement'],'town_N1')
+        self.assertEqual(sorted(by_id['clan_nord_1']['owned_city_ids']),['castle_N8','town_N3'])
+        parties=sum(u['nation']==nord['id'] and u['kind']=='party' for u in w.units.values())
+        self.assertEqual(parties,sum(c['party_slots'] for c in clans))
+        self.assertEqual(parties,18)
+        # Ruling clan is the XML kingdom owner match (clan_nord_1).
+        self.assertEqual(w.map_clans[str(nord['ruler_clan'])]['id'],'clan_nord_1')
+        # Parties spawn at the XML home even when another Nord clan owns that fief.
+        home=w.cities['town_N1']
+        self.assertTrue(any(u['kind']=='party' and u['nation']==nord['id'] and u['clan']==next(
+            int(i) for i,c in w.map_clans.items() if c['id']=='clan_nord_1')
+            and u['x']==home['x'] and u['y']==home['y'] for u in w.units.values()))
+        nord_cities=[c for c in w.cities.values() if c['nation']==nord['id']]
+        ports=[c['id'] for c in nord_cities if c.get('is_port')]
+        landings=[v['id'] for v in w.villages.values() if v['nation']==nord['id'] and v.get('is_coastal')]
+        # Nord is a coastal kingdom; at least some towns/castles must be ports, and some villages coastal landings.
+        self.assertTrue(ports, 'Nord should have at least one derived port')
+        self.assertTrue(landings, 'Nord should have at least one coastal landing village')
+        for sid in ports:
+            self.assertIn(w.cities[sid]['sea_component'], (0,1))
+        w.check()
+
+
+
 if __name__=='__main__':
     unittest.main()

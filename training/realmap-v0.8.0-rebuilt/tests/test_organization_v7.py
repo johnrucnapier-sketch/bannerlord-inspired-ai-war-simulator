@@ -41,10 +41,10 @@ class OrganizationTests(unittest.TestCase):
         self.assertTrue(organization.ready(self.w,p['clan']))
         self.assertFalse(organization.can_support(self.w,p,self.leader))
     def test_caps_and_source_clan_metadata(self):
-        expected=[18,17,18,18,20,19,18,18]
+        expected=[18,17,18,18,20,19,18,18,18]
         for n,count in enumerate(expected):
             self.assertEqual(sum(u['nation']==n and u['kind']=='party' for u in self.w.units.values()),count)
-        self.assertEqual(len(self.w.map_clans),73)
+        self.assertEqual(len(self.w.map_clans),82)
         self.assertTrue(all('tier' in c and not c.get('provenance','').startswith('owner_id_from_map') for c in self.w.map_clans.values()))
 
 if __name__=='__main__':unittest.main()

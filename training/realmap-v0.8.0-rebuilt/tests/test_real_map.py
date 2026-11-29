@@ -9,8 +9,8 @@ from aiwar.strategy_catalog import catalog
 class RealMapTests(unittest.TestCase):
     def test_initial_and_ownership(self):
         w=World(7,{'mode':'realmap'});w.check()
-        self.assertEqual((len(w.cities),len(w.villages),len(w.map_clans)),(120,273,73))
-        for n,nc,nv in [(0,14,31),(1,15,32),(2,15,34),(3,15,35),(4,13,33),(5,16,36),(6,15,32),(7,17,40)]:
+        self.assertEqual((len(w.cities),len(w.villages),len(w.map_clans)),(133,307,82))
+        for n,nc,nv in [(0,14,31),(1,15,32),(2,15,34),(3,15,35),(4,13,33),(5,16,36),(6,15,32),(7,17,40),(8,13,34)]:
             self.assertEqual(sum(c['nation']==n for c in w.cities.values()),nc)
             self.assertEqual(sum(v['nation']==n for v in w.villages.values()),nv)
             self.assertEqual(sum(u['nation']==n and u['kind']=='party' for u in w.units.values()),sum(c['party_slots'] for c in w.map_clans.values() if c['nation']==n))

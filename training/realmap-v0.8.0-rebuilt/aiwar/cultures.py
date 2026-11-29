@@ -1,4 +1,8 @@
-"""Deterministic six-culture rules for the multinational baseline.
+"""Deterministic culture-trait rules for the multinational baseline.
+
+Six cultures (empire, khuzait, battania, vlandia, sturgia, aserai) have verified
+trait modifiers below. Nord is a seventh culture id (`nord`) from War Sails source
+data; this baseline does not add unverified Nord-specific modifiers.
 
 By default traits follow the CURRENT OWNER NATION: this is an implementation
 assumption, not a confirmed cultural-ownership rule. Set ``culture_basis`` to

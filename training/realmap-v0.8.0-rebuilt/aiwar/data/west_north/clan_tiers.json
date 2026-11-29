@@ -1,5 +1,5 @@
 {
-  "source": "Bannerlord 1.5.6 SandBox spclans.xml census, independently read from user local installation 2026-11-07",
+  "source": "Bannerlord 1.5.6 SandBox spclans.xml census, independently read from user local installation 2026-11-07; Nord clans from the 2026-10-31 local War Sails 1.3.6 NavalDLC/ModuleData/clans.xml census (SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34)",
   "party_limit_model_source": "DefaultClanTierModel from local 1.5.5 extracted DLL, cross-check against public 1.5.3 source. Do not claim model DLL independently verified as 1.5.6.",
   "talent_magnet_bonus": false,
   "tiers": {
@@ -75,12 +75,25 @@
     "clan_sturgia_6": 3,
     "clan_sturgia_7": 4,
     "clan_sturgia_8": 1,
-    "clan_sturgia_9": 2
+    "clan_sturgia_9": 2,
+    "clan_nord_1": 6,
+    "clan_nord_2": 5,
+    "clan_nord_3": 4,
+    "clan_nord_4": 4,
+    "clan_nord_5": 3,
+    "clan_nord_6": 3,
+    "clan_nord_7": 4,
+    "clan_nord_8": 1,
+    "clan_nord_9": 2
   },
   "source_xml_sha256": "318afe49eb3a7e4b7b92877da58c69af5571925b31e13c0a3851ba995e47b070",
   "ruling_clans_source": {
-    "method": "Match kingdom owner hero to clan owner hero in initial scenario; all eight matching clan IDs end in _1. No dynamic succession/election simulation.",
-    "source": "SandBox spkingdoms.xml and spclans.xml, module version 1.5.6",
-    "kingdoms_xml_sha256": "1d0664283c916dbbd11a02bcd55bbba75e1de10354b54bd35508f59720dde41a"
-  }
+    "method": "Match kingdom owner hero to clan owner hero in initial scenario; all eight SandBox matching clan IDs and the Nord ruling clan end in _1. No dynamic succession/election simulation.",
+    "source": "SandBox spkingdoms.xml and spclans.xml, module version 1.5.6; Nord from War Sails 1.3.6 NavalDLC/ModuleData/kingdoms.xml and clans.xml. Nord kingdom owner Hero.lord_7_1 matches clan_nord_1.",
+    "kingdoms_xml_sha256": "1d0664283c916dbbd11a02bcd55bbba75e1de10354b54bd35508f59720dde41a",
+    "nord_kingdoms_xml_sha256": "a9823a45cda869981e6755e5126eaf11463561dbdb5b51ea30edcd3f462cb0e8",
+    "nord_clans_xml_sha256": "688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  "nord_source": "War Sails 1.3.6 NavalDLC/ModuleData/clans.xml, from local kingdom-census-20261031 (Bannerlord 1.5.6 / War Sails 1.3.6 installation; same census used by the 2026-11-02 atlas)",
+  "nord_source_xml_sha256": "688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
 }

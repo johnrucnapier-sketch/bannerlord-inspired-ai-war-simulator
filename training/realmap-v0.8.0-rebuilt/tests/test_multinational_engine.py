@@ -24,16 +24,16 @@ class MultinationalEngine(unittest.TestCase):
 
     def test_registry_sources_and_country_control(self):
         w=self.world()
-        self.assertEqual((len(w.cities),len(w.villages),len(w.map_clans)),(120,273,73))
-        self.assertEqual(w.nation_ids(),tuple(range(8)))
+        self.assertEqual((len(w.cities),len(w.villages),len(w.map_clans)),(133,307,82))
+        self.assertEqual(w.nation_ids(),tuple(range(9)))
         for n in w.nation_ids():
             u=next(u for u in w.units.values() if u['kind']=='party' and u['nation']==n)
             self.assertTrue(w.command(n,dict(type='stop',unit=u['id']))['ok'])
-            self.assertFalse(w.command((n+1)%8,dict(type='stop',unit=u['id']))['ok'])
+            self.assertFalse(w.command((n+1)%9,dict(type='stop',unit=u['id']))['ok'])
         self.assertFalse(w.command(True,dict(type='stop',unit=u['id']))['ok'])
         w.check()
 
-    def test_fog_counterfactual_all_eight_and_no_reference_leak(self):
+    def test_fog_counterfactual_all_nine_and_no_reference_leak(self):
         w=self.world()
         for n in w.nation_ids():
             before=w.observe(n)
