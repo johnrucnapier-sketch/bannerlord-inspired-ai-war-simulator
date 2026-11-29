@@ -71,3 +71,10 @@ def relief_terrain(terrain,city,unit):
         for x in range(max(0,city['x']//2000-2),min(60,city['x']//2000+3)):
             if (x,y)!=start and math.hypot(x*2000+1000-city['x'],y*2000+1000-city['y'])<2500:safe[y][x]=2
     return safe
+
+def find_sea_route(u,x,y):
+    """Water-only path between two points already on the navigable sea mesh."""
+    from .navy import sea_mesh
+    sea=sea_mesh()
+    if sea.face(u['x'],u['y']) is None or sea.face(x,y) is None:return None
+    return sea.route((u['x'],u['y']),(x,y))

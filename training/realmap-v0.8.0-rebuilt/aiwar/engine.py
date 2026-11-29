@@ -11,7 +11,7 @@ import random
 from fractions import Fraction
 from pathlib import Path
 from .navigation import find_route,relief_terrain
-from . import economy, military, realmap_rules, cultures, organization, mobilization, succession, diplomacy
+from . import economy, military, realmap_rules, cultures, organization, mobilization, succession, diplomacy, navy
 from .layout import cities as city_positions, villages as village_positions
 
 CONFIG = Path(__file__).with_name('config.json')
@@ -68,9 +68,12 @@ class World:
                             raid_household_food=overrides.get('raid_household_food',1000),
                             castle_logistics=True,city_crew=50,city_cargo=2000000,city_reserve=150000,
                             supply_max_distance=120000,
+                            navy_enabled=overrides.get('navy_enabled',True),
+                            navy_rules=overrides.get('navy_rules','v1'),
                             realmap_profile='plan_a_10y_v1')
             self.cfg['speeds'] = {**self.cfg['speeds'], 'party': 1000, 'army': 500,
                                   'village_cart': 500, 'city_cart': 500, 'bandit': 750, 'patrol':1000,'levy':1000,'mobilization_messenger':1000,
+                                  'ship':2000,
                                   **overrides.get('speeds', {})}
         if realmap_rules.enabled(self):
             self.cfg['vision']={**self.cfg['vision'],'patrol':8000,'levy':6000,'mobilization_messenger':4000}
@@ -201,7 +204,8 @@ class World:
     def position_passable(self,x,y):
         if self.cfg.get('mode')=='realmap':
             from .real_map import mesh
-            return mesh().face(x,y) is not None
+            if mesh().face(x,y) is not None:return True
+            return bool(navy.enabled(self) and navy.sea_mesh().face(x,y) is not None)
         return self.passable(x//2000,y//2000)
 
     def ident(self, prefix):
@@ -284,13 +288,15 @@ class World:
         return self.size(u)*self.cfg['field_ration']*days
 
     def city_at(self, u):
+        if navy.enabled(self) and navy.at_sea(u):return None
         return next((c for c in self.cities.values() if c['nation'] == u['nation'] and dist(c,u)<=500), None)
 
-    def can_siege(self,nation,cid):
+    def can_siege(self,nation,cid,unit=None):
         target=self.cities.get(cid)
         if not target or not self.hostile(nation,target['nation']):return False
         if not self.cfg.get('frontier_only',False):return True
-        return any(c['nation']==nation and cid in c['neighbors'] for c in self.cities.values())
+        if any(c['nation']==nation and cid in c['neighbors'] for c in self.cities.values()):return True
+        return bool(navy.enabled(self) and navy.can_sea_siege(self,nation,cid,unit))
 
     def bandit_can_target(self,u):
         if u['kind']!='village_cart':return False
@@ -371,6 +377,10 @@ class World:
         return 0 <= x < 60 and 0 <= y < 40 and self.terrain[y][x] != 2
 
     def route(self, u, x, y):
+        if navy.enabled(self) and (navy.at_sea(u) or (u.get('via_sea') and (u.get('order') or {}).get('type') in ('sail','embark','disembark'))):
+            path=navy.transit_path(self,u,x,y)
+            if path is not None:return path
+            if navy.at_sea(u) or navy.sea_mesh().face(u['x'],u['y']) is not None:return None
         return find_route(self.terrain,u,x,y)
 
     def go(self, u, x, y, order=None):
@@ -565,8 +575,11 @@ class World:
                 raise ValueError('军团交战中')
             if op == 'stop':
                 for m in members:
-                    m.update(path=[],order=None)
+                    m.update(path=[],order=None,via_sea=False)
                 return {'ok':True}
+            if op in ('embark','disembark','sail'):
+                if not navy.enabled(self):raise ValueError('本局未启用航海')
+                return navy.command(self,nation,cmd,u)
             if op not in ('move','attack','siege','raid'):
                 raise ValueError('未知命令')
             order = copy.deepcopy(cmd)
@@ -586,14 +599,16 @@ class World:
                 t = next((i for i in items if i['id']==cmd.get('target') and not i.get('stale')),None)
                 if not t or not self.hostile(nation,t['nation']):
                     raise ValueError('目标不可见或不是敌方')
-                if op=='siege' and not self.can_siege(nation,t['id']):
-                    raise ValueError('不能跳城：目标须与己方控制的城市相邻')
+                if op=='siege' and not self.can_siege(nation,t['id'],u):
+                    raise ValueError('不能跳城：目标须与己方控制的城市相邻，或已从海路抵达敌方港口')
                 if op=='attack' and t.get('kind') in ('party','garrison','militia'):
                     city=self.city_at(self.units[t['id']])
-                    if city and not self.can_siege(nation,city['id']):
+                    if city and not self.can_siege(nation,city['id'],u):
                         raise ValueError('目标驻于非前沿敌城，须先夺取相邻城市')
                 x,y = t['x'],t['y']
                 order['last_x'],order['last_y'] = x,y
+            if navy.enabled(self) and not navy.at_sea(u):
+                for m in members:m['via_sea']=False
             path = self.route(u,x,y)
             if self.cfg.get('external_relief') and op=='move' and order.get('relief_action')=='wait':
                 relief_city=self.cities.get(order.get('relief_city'))
@@ -718,7 +733,10 @@ class World:
                 actual=self.units[u['id']]
                 u['cavalry']=actual['cavalry'];u['cavalry_wounded']=actual['cavalry_wounded']
                 if nation is None or actual['nation']==nation:
-                    u['movement_speed']=cultures.transport_speed(self,actual,military.speed(actual,self.cfg['speeds'],self.members(actual)))
+                    if navy.enabled(self) and navy.at_sea(actual):u['movement_speed']=navy.ship_speed(self)
+                    else:u['movement_speed']=cultures.transport_speed(self,actual,military.speed(actual,self.cfg['speeds'],self.members(actual)))
+        if navy.enabled(self):
+            navy.observe(self,obs,nation)
         if realmap_rules.enabled(self):
             obs['local_baseline']=self.cfg['local_baseline']
             obs['logistics_limits'].update({k:self.cfg[k] for k in ('transport_troops','patrol_size','patrol_reserve','army_carry_days','raid_household_food')})
@@ -772,7 +790,9 @@ class World:
             if u['nation']==nation:
                 out['units'].append(copy.deepcopy(u))
             elif self.visible(nation,u):
-                out['units'].append({k:u[k] for k in ('id','kind','nation','clan','x','y','healthy','wounded','battle','army')})
+                visible={k:u[k] for k in ('id','kind','nation','clan','x','y','healthy','wounded','battle','army')}
+                if u.get('embarked'):visible['embarked']=True
+                out['units'].append(visible)
         for b in self.battles.values():
             if self.visible(nation,b):
                 out['battles'].append({k:b[k] for k in ('id','x','y','start','days','city','kind','prepare_hours')})
@@ -791,7 +811,7 @@ class World:
             if order.get('type') in ('siege','raid'):
                 targets=self.cities if order['type']=='siege' else self.villages
                 target=targets.get(order.get('target'))
-                if target and (not self.hostile(u['nation'],target['nation']) or (order['type']=='siege' and not self.can_siege(u['nation'],target['id']))):
+                if target and (not self.hostile(u['nation'],target['nation']) or (order['type']=='siege' and not self.can_siege(u['nation'],target['id'],u))):
                     u.update(order=None,path=[])
                     continue
             if order.get('type')=='attack':
@@ -807,8 +827,11 @@ class World:
                         u['path']=self.route(u,target['x'],target['y']) or []
             if not u['path']:
                 continue
-            speed=(army_speeds[u['army']] if u['army'] else military.speed(u,self.cfg['speeds'])) if military.enabled(self) else self.cfg['speeds']['army' if u['army'] else u['kind']]
-            speed=cultures.transport_speed(self,u,speed)
+            if navy.enabled(self) and (u.get('embarked') or navy.sea_mesh().face(u['x'],u['y']) is not None):
+                speed=navy.ship_speed(self)
+            else:
+                speed=(army_speeds[u['army']] if u['army'] else military.speed(u,self.cfg['speeds'])) if military.enabled(self) else self.cfg['speeds']['army' if u['army'] else u['kind']]
+                speed=cultures.transport_speed(self,u,speed)
             if self.cfg.get('mode')!='realmap' and self.terrain[min(39,u['y']//2000)][min(59,u['x']//2000)]==1:
                 speed=speed*3//4
             while u['path'] and speed>0:
@@ -823,6 +846,8 @@ class World:
                     u['x']+=int(dx*speed/d)
                     u['y']+=int(dy*speed/d)
                     speed=0
+            if navy.enabled(self):navy.update_embarked(self,u)
+        if navy.enabled(self):navy.refresh(self)
         return before
 
     @staticmethod
@@ -839,9 +864,12 @@ class World:
         if city and (a['kind']=='bandit' or b['kind']=='bandit'):return
         if military.enabled(self) and ((a['kind']=='bandit' and b.get('militia_convoy')) or (b['kind']=='bandit' and a.get('militia_convoy'))):return
         if self.cfg.get('mode')=='realmap':
-            from .real_map import mesh
-            if not mesh().clear_segment(a,b):return
-        if city and not self.can_siege(a['nation'],city):return
+            verdict=navy.battle_clear(self,a,b) if navy.enabled(self) else None
+            if verdict is False:return
+            if verdict is not True:
+                from .real_map import mesh
+                if not mesh().clear_segment(a,b):return
+        if city and not self.can_siege(a['nation'],city,a):return
         if a['kind']=='bandit' and b['kind']=='village_cart' and not self.bandit_can_target(b):return
         if b['kind']=='bandit' and a['kind']=='village_cart' and not self.bandit_can_target(a):return
         if not self.hostile(a['nation'],b['nation']):
@@ -974,7 +1002,7 @@ class World:
         if '-1' in b['sides'] and u['kind']=='village_cart':economy.transport(self,'intercept',u)
         if n not in b['sides']:
             if not any(self.hostile(u['nation'],int(k)) for k in b['sides']):return
-            if b['city'] and not self.can_siege(u['nation'],b['city']):return
+            if b['city'] and not self.can_siege(u['nation'],b['city'],u):return
             b['sides'][n]=[];b['remainders'][n]=[0,1]
             if b.get('kind') in ('ambush','skirmish') and u['nation']>=0:
                 # A third nation turns a short bandit encounter into a regular field battle.
@@ -1011,7 +1039,7 @@ class World:
                         a.update(order=None,path=[]);continue
                     c=self.city_at(b)
                     siege=c['id'] if c and b['kind'] in ('party','garrison','militia') else None
-                    if siege and not self.can_siege(a['nation'],siege):
+                    if siege and not self.can_siege(a['nation'],siege,a):
                         a.update(order=None,path=[]);continue
                     self.start_battle(a,b,siege)
         # Reinforcements of the same two participants join on contact.

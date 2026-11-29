@@ -226,3 +226,5 @@ def initialize(w):
     w.map_info=dict(id=MAP_ID,nations=[w.nations[str(i)]['name'] for i in range(len(nations))],nation_registry=w.nations,clans=w.map_clans,
                     bounds=[min(p['x'] for p in selected)*1000-10000,min(p['y'] for p in selected)*1000-10000,max(p['x'] for p in selected)*1000+10000,max(p['y'] for p in selected)*1000+10000],units_per_game_coordinate=1000,
                     boundary_policy='selected_nations_free_for_all; no_unselected_units')
+    from . import navy
+    if w.cfg.get('navy_enabled'):navy.attach(w)

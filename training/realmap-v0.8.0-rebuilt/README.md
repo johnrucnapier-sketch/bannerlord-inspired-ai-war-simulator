@@ -18,7 +18,7 @@ From this directory:
 
 From repository root: `python tools/verify_release.py` checks the original frozen release.
 
-[Diplomacy specification](DIPLOMACY.md) defines durations, command API, simultaneous conflicts, private observations and combat simplifications. Existing v0.7.0 rules still govern unchanged economics, terrain, mobilization and clan migration. [README_BASELINE_v070.md](README_BASELINE_v070.md) preserves historical documentation; its old validation claims and release labels are **not rebuilt-version evidence**.
+[Diplomacy specification](DIPLOMACY.md) defines durations, command API, simultaneous conflicts, private observations and combat simplifications. Existing v0.7.0 rules still govern unchanged economics, terrain, mobilization and clan migration. New realmap games also enable naval v1 (`navy_enabled`, see RULES.md): sea routes, ports, landing, sea supply and blockade. Ordinary land movement is unchanged. Set `navy_enabled: false` to compare against a pure-land baseline. [README_BASELINE_v070.md](README_BASELINE_v070.md) preserves historical documentation; its old validation claims and release labels are **not rebuilt-version evidence**.
 
 ## Draft publication status
 

@@ -1,6 +1,6 @@
 """v0.6.0 opt-in logistics, local patrols and spoils. Saved configurations own opt-in."""
 import math
-from . import military
+from . import military, navy
 
 
 def enabled(w):
@@ -57,7 +57,14 @@ def dispatch(w, nation, c, cmd):
     if mission not in ('deliver','fetch','supply'):raise ValueError('运输任务须为deliver/fetch/supply')
     target=resolve_target(w,cmd.get('destination')) if mission=='supply' else w.cities.get(cmd.get('destination'))
     if not target or target['nation']!=nation:raise ValueError('运输目标须为存活友方单位或据点')
-    if mission!='supply' and (target['id'] not in c['supply_neighbors'] or w.besieged(target['id'])):raise ValueError('仅可运输到邻近未被围的友方据点')
+    via_sea=False
+    if mission!='supply':
+        land_ok=target['id'] in c['supply_neighbors'] and not w.besieged(target['id'])
+        sea_ok=navy.enabled(w) and navy.can_sea_deliver(w,c,target) and not w.besieged(target['id'])
+        if not land_ok and not sea_ok:raise ValueError('仅可运输到邻近未被围的友方据点，或同海域未被封锁的友方港口')
+        if sea_ok and not land_ok:
+            if navy.blockaded(w,c) or navy.blockaded(w,target):raise ValueError('港口被封锁，无法海运')
+            via_sea=True
     if c['convoy'] or any(u.get('militia_convoy') and u['home']==c['id'] and u['nation']==nation for u in w.units.values()):raise ValueError('本据点已有运输队')
     count=cmd.get('troops',0)
     if type(count) is not int or not 0<=count<=w.cfg['transport_troops']:raise ValueError(f"运兵人数须在0至{w.cfg['transport_troops']}以内")
@@ -72,14 +79,21 @@ def dispatch(w, nation, c, cmd):
     if c['food']<reserve:raise ValueError('运输队出发口粮不足')
     amount=cmd.get('food',w.cfg['city_cargo'])
     if type(amount) is not int or amount<0:raise ValueError('粮食数量无效')
-    path=w.route(m,target['x'],target['y'])
+    if via_sea:
+        path=navy.transit_path(w,dict(id='tmp',x=c['x'],y=c['y'],embarked=False,via_sea=False,nation=nation),target['x'],target['y'],embark=c,dest=target)
+    elif mission=='supply' and navy.enabled(w) and (navy.at_sea(target) or (navy.is_port(c) and navy._nearest_site(w,target['x'],target['y']))):
+        path=navy.sea_supply_path(w,dict(id='tmp',x=c['x'],y=c['y'],embarked=False,via_sea=False,nation=nation),c,target) or w.route(m,target['x'],target['y'])
+        via_sea=path is not None and (navy.at_sea(target) or (target.get('id') not in c.get('supply_neighbors',()) and navy.can_sea_deliver(w,c,navy._nearest_site(w,target['x'],target['y']) or {})))
+    else:
+        path=w.route(m,target['x'],target['y'])
     if path is None:raise ValueError('目的地不可达')
     cargo=min(amount,w.cfg['city_cargo'],c['food']-reserve) if mission!='fetch' else 0
     u=w.new_unit('city_cart',nation,c['clan'],crew,c['x'],c['y'],home=c['id'],food=reserve)
     military.transfer(g,u,count,troop_type=troop_type)
     u.update(regular_healthy=count,regular_wounded=0,militia_convoy=True,
              mission=mission,requested_food=amount,cargo_food=cargo,phase='outbound',
-             destination=target['id'],path=path,order={'type':'move','x':target['x'],'y':target['y']})
+             destination=target['id'],path=path,order={'type':'sail' if via_sea else 'move','x':target['x'],'y':target['y']},
+             via_sea=via_sea)
     if mission=='supply':
         u.update(supply_target=target['id'],supply_army=target['army'],supply_members=[m['id'] for m in w.members(target)])
     m['healthy']-=crew;c['food']-=reserve+cargo;c['convoy']=u['id']
@@ -141,9 +155,22 @@ def resume(w,u):
     target=supply_target(w,u) if u['mission']=='supply' else w.cities.get(u.get('destination'))
     if u['phase'] in ('outbound','waiting_supply'):
         if not target or target['nation']!=u['nation'] or (u['mission']!='supply' and w.besieged(target['id'])):u['phase']='return'
+        if u.get('via_sea') and u['mission']!='supply' and target and navy.blockaded(w,target):u['phase']='return'
     outbound=u['phase'] in ('outbound','waiting_supply')
     target=target if outbound else home
-    path=w.route(u,target['x'],target['y'])
+    if navy.enabled(w) and (u.get('via_sea') or navy.at_sea(u)):
+        same_dest=u.get('path') and (u.get('order') or {}).get('x')==target['x'] and (u.get('order') or {}).get('y')==target['y']
+        if same_dest and u['mission']!='supply':
+            path=u['path']
+        else:
+            src=w.cities.get(u['home'])
+            dest_site=None
+            if not (isinstance(target,dict) and target.get('embarked')):
+                dest_site=target if target and target.get('is_port') else (navy.port_city(w,target['id']) if target and target.get('id') in w.cities else navy._nearest_site(w,target['x'],target['y']))
+            path=navy.transit_path(w,u,target['x'],target['y'],embark=src if src and src.get('is_port') else None,dest=dest_site)
+            if path is None and not navy.at_sea(u):path=w.route(u,target['x'],target['y'])
+    else:
+        path=w.route(u,target['x'],target['y'])
     if path is None:u.update(path=[],order=None);return
     if outbound and u['mission']=='supply' and not can_supply(w,target):
         # Wait 1.5 map units before the target on the actual navigable route.

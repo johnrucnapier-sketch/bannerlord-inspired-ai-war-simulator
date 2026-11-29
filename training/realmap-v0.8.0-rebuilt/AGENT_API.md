@@ -35,7 +35,8 @@
 - `mobilizations` 仅含本国动员记录，包括 `id`、`clan`、`issuer`、`rally`、`army`、`status`、实际队列/信使及待处理任务。`rally_until` 在集结点收令前为 `null`。
 - 新单位种类为 `levy`、`mobilization_messenger`。民兵未实际入军团前不能计入远方军团战力/粮食。入军团民兵计入实际耗粮，以半个正规步兵的基础战力估算，但不消耗领主队名额。
 - `extinct_nations` 为灭亡国家 ID；`clan_migrations` 只向本国披露迁出/迁入记录。转投不共享历史视野。
-- `relations` 是本国关系行，当前自己为 `self`，其他国家为 `war`。`diplomacy={"version":1,"enabled":false,"supported_actions":[],"mode":"free_for_all"}`。没有可执行外交命令。
+- `relations` 是本国关系行，当前自己为 `self`，其他国家为 `war`。`diplomacy={"version":1,"enabled":false,"supported_actions":[],"mode":"free_for_all"}`。没有可执行外交命令。启用外交的对局见 [DIPLOMACY.md](DIPLOMACY.md)。
+- 新局默认 `navy_enabled=true`。`navy` 声明规则版本、船速、港口触及距离、封锁半径和航海命令。据点带有 `is_port`、`sea_component`、码头/港湾坐标和 `blockaded`；沿海村庄带有 `is_coastal`。己方单位在水面上时有 `embarked=true`；可见的敌方登船单位也会带该标记。`map_info.navy` 列出公开港口目录。`frontier_targets` 在部队已抵敌方港口时包含该海路目标。
 
 策略不应收到 `World`、全知观察、全局事件/总计、其他国家日志或最终存档。`Environment` 是可信主机 API，不是策略输入对象。
 
@@ -53,9 +54,12 @@
 {"type":"attack","unit":"领主队ID","target":"可见敌单位ID"}
 {"type":"siege","unit":"领主队ID","target":"可见敌据点ID"}
 {"type":"raid","unit":"领主队ID","target":"可见敌村ID"}
+{"type":"sail","unit":"领主队ID","destination":"港口或沿海定居点ID"}
+{"type":"embark","unit":"领主队ID","city":"己方港口ID"}
+{"type":"disembark","unit":"领主队ID","destination":"港口或沿海定居点ID"}
 ```
 
-移动点须可达；攻击/围城/劫掠目标须当前可见、非过期且敌对。围城还须满足己方据点陆路相邻的前沿限制。军团通过其领主队接收共同移动/战斗命令；正在交战的成员不能随意改令。`siege` 可选 `award_clan` 指定本国受封家族。
+移动点须可达；攻击/围城/劫掠目标须当前可见、非过期且敌对。围城通常须满足己方据点陆路相邻的前沿限制；已从海路抵达敌方港口的部队可以对这个港口围城。普通 `move` 只走陆路，跨海须用 `sail` / `embark` / `disembark`。`sail` 也可写整数坐标 `x`,`y`。出发港口被封锁时不能出航。军团通过其领主队接收共同移动/战斗/航海命令；正在交战的成员不能随意改令。`siege` 可选 `award_clan` 指定本国受封家族。
 
 ### 编制与调拨
 
@@ -84,7 +88,7 @@
 {"type":"discard","unit":"领主队ID","food":10000}
 ```
 
-`mission` 默认 `deliver`；`food` 默认本局 `logistics_limits.city_cargo`（本基线 2000000）。运兵仅限 `deliver` 的 `troops:0..20`，可指定兵种；运输队的真实出发口粮另外支付。城际运粮/取粮限 `supply_neighbors` 中未被围的友方据点。取粮不提前预留远端库存，实际抵达时按可用粮和余量取得。
+`mission` 默认 `deliver`；`food` 默认本局 `logistics_limits.city_cargo`（本基线 2000000）。运兵仅限 `deliver` 的 `troops:0..20`，可指定兵种；运输队的真实出发口粮另外支付。城际运粮/取粮限 `supply_neighbors` 中未被围的友方据点；若两端都是同一海域的友方港口且不是陆路补给邻居，也可走海运，但出发或目的港口被封锁时不能出航。取粮不提前预留远端库存，实际抵达时按可用粮和余量取得。
 
 `mission="supply"` 可送到实际友方领主队/军团，`supply` 可改派已有且无正规运兵载荷的运输队。接收受交战阶段和物理距离限制。`discard` 对领主队/军团丢弃已有携粮，对运输队丢弃已有货粮。
 
