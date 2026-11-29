@@ -67,7 +67,7 @@ class Observer(unittest.TestCase):
     def test_observer_totals_do_not_leak_to_policies(self):
         s=Session(1)
         self.assertNotIn('observer_totals',s.snapshot(0))
-        self.assertEqual(len(s.snapshot(None)['observer_totals']),8)
+        self.assertEqual(len(s.snapshot(None)['observer_totals']),9)
         observation=s.world.observe(0)
         self.assertNotIn('observer_totals',observation)
         self.assertNotIn('observer_events',observation)

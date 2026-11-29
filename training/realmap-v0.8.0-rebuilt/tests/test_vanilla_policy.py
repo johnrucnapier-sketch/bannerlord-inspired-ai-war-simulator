@@ -19,13 +19,13 @@ class VanillaBaseline(unittest.TestCase):
         for c in commands:self.assertTrue((r:=w.command(0,c))['ok'],(c,r))
         w.check()
     def test_mode_defaults(self):
-        self.assertEqual(default_styles('realmap'),('vanilla_v1',)*8)
+        self.assertEqual(default_styles('realmap'),('vanilla_v1',)*9)
         self.assertEqual(default_styles('duel'),('march','march'))
         self.assertFalse(any(s['id']=='vanilla_v1' for s in catalog('duel')))
         self.assertEqual(catalog('realmap')[0]['id'],'vanilla_v1')
         s=Session(2)
         with patch.object(s,'record_run'):
-            s.reset(2,'realmap');self.assertEqual(s.styles,['vanilla_v1']*8)
+            s.reset(2,'realmap');self.assertEqual(s.styles,['vanilla_v1']*9)
             s.reset(2,'rural');self.assertEqual(s.styles,['guard','manual'])
             s.reset(2,'duel');self.assertEqual(s.styles,['march']*2)
         s.strategy_runtime.close()

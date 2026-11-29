@@ -11,7 +11,12 @@ def d(a,b):return math.hypot(a['x']-b['x'],a['y']-b['y'])
 def size(u):return u['healthy']+u['wounded']
 
 def default_styles(mode, count=None):
-    count = count if count is not None else (8 if mode == 'realmap' else 2)
+    if count is None:
+        if mode == 'realmap':
+            from .real_map import NATIONS
+            count = len(NATIONS)
+        else:
+            count = 2
     return (('vanilla_v1' if mode == 'realmap' else 'march'),) * count
 
 def decide(obs,style=None):

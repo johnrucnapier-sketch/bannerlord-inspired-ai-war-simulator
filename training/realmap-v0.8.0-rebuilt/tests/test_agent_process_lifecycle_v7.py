@@ -219,20 +219,20 @@ time.sleep(10)
         self.assertIn('decision timeout', replies[0][1])
         self.assertEqual(replies[1:], [([], None)] * 7)
 
-    def test_eight_nation_match_preserves_failure_and_decision_counts(self):
+    def test_nine_nation_match_preserves_failure_and_decision_counts(self):
         good = [sys.executable, '-c', GOOD]
         bad = [sys.executable, '-c', 'import time; time.sleep(10)']
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'match'
-            run_match([bad] + [good] * 7, out, days=.125, timeout=.6, mode='realmap')
+            run_match([bad] + [good] * 8, out, days=.125, timeout=.6, mode='realmap')
             manifest = json.loads((out / 'match.json').read_text())
             self.assertEqual(manifest['status'], 'completed')
-            self.assertEqual(manifest['decisions'], [1] * 8)
-            self.assertEqual(manifest['agent_timeouts'], [1] + [0] * 7)
-            self.assertEqual(manifest['agent_errors'], [1] + [0] * 7)
+            self.assertEqual(manifest['decisions'], [1] * 9)
+            self.assertEqual(manifest['agent_timeouts'], [1] + [0] * 8)
+            self.assertEqual(manifest['agent_errors'], [1] + [0] * 8)
             requests = [json.loads((out / f'nation-{n}.jsonl').read_text().splitlines()[0])['request']
-                        for n in range(8)]
-            self.assertEqual([r['observation']['hour'] for r in requests], [0] * 8)
+                        for n in range(9)]
+            self.assertEqual([r['observation']['hour'] for r in requests], [0] * 9)
 
     def test_windows_tree_cleanup_is_bounded_and_handles_unavailable_taskkill(self):
         with patch('aiwar.agents.os.name', 'nt'), patch('aiwar.agents.subprocess.run') as run:

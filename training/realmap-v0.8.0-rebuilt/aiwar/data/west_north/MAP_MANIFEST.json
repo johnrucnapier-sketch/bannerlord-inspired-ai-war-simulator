@@ -9,21 +9,23 @@
     "battania",
     "vlandia",
     "sturgia",
-    "aserai"
+    "aserai",
+    "nord"
   ],
   "runtime_counts": {
-    "towns": 53,
-    "castles": 67,
-    "villages": 273,
-    "clans": 73,
-    "lord_parties": 146
+    "towns": 57,
+    "castles": 76,
+    "villages": 307,
+    "clans": 82,
+    "lord_parties": 164
   },
   "source_data_license": "See DATA_NOTICE.md; not covered by project MIT claim",
   "files": {
     "navigation.json": "2597f93f32f4e5422c27c9ba641b2f71ada8ad23576688d7286daa8b39aff5db",
     "settlements.json": "2f7caf23538be0aea6cbed65b62398149497e36d06e0b6fcca48cfa7338b1b40",
-    "clans.json": "8cfb6f40181a6b81d2f50d14a80e819b5c086580712706f2877edc5616e7a66f",
-    "clan_tiers.json": "1b8234c2ef1246fee7c549d902c59e7ba4915b3e9285350cc09e5a14256b1dc8"
+    "clans.json": "9c5c79b35b91e98c0e1a9ab0f941334b3fee955dea7e98b221f1c75a4c81958a",
+    "clan_tiers.json": "99d8ddc37d44a2f2d89a18d77a7fcf668c3d0338cba3c685b7cac22216281b5e"
   },
-  "runtime_version": "0.7.0"
+  "runtime_version": "0.8.0-rebuilt.navy-nord",
+  "runtime_notes": "Nord is playable on this navy branch because clan names, homes and tiers were added from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml (census SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34). Party slots use the existing DefaultClanTierModel formula. Older frozen releases remain eight-nation only. navigation.json and settlements.json hashes are unchanged."
 }

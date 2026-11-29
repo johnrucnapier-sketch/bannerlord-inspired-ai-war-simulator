@@ -885,5 +885,117 @@
     "party_slots": 1,
     "tier": 1,
     "provenance": "Derived from 1.5.6 SandBox spclans.xml; SHA256 318afe49eb3a7e4b7b92877da58c69af5571925b31e13c0a3851ba995e47b070"
+  },
+  {
+    "id": "clan_nord_1",
+    "name": "Throsniring",
+    "kingdom": "nord",
+    "initial_home_settlement": "town_N1",
+    "owned_city_ids": [
+      "castle_N8",
+      "town_N3"
+    ],
+    "party_slots": 3,
+    "tier": 6,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_2",
+    "name": "Kjolding",
+    "kingdom": "nord",
+    "initial_home_settlement": "town_N2",
+    "owned_city_ids": [
+      "castle_N2",
+      "town_N2"
+    ],
+    "party_slots": 3,
+    "tier": 5,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_3",
+    "name": "Orthling",
+    "kingdom": "nord",
+    "initial_home_settlement": "town_N3",
+    "owned_city_ids": [
+      "castle_N7",
+      "town_N1"
+    ],
+    "party_slots": 2,
+    "tier": 4,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_4",
+    "name": "Skylfing",
+    "kingdom": "nord",
+    "initial_home_settlement": "town_N4",
+    "owned_city_ids": [
+      "castle_N6",
+      "town_N4"
+    ],
+    "party_slots": 2,
+    "tier": 4,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_5",
+    "name": "Gauting",
+    "kingdom": "nord",
+    "initial_home_settlement": "castle_N1",
+    "owned_city_ids": [
+      "castle_N1"
+    ],
+    "party_slots": 2,
+    "tier": 3,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_6",
+    "name": "Rungniring",
+    "kingdom": "nord",
+    "initial_home_settlement": "castle_N3",
+    "owned_city_ids": [
+      "castle_N3"
+    ],
+    "party_slots": 2,
+    "tier": 3,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_7",
+    "name": "Huldring",
+    "kingdom": "nord",
+    "initial_home_settlement": "castle_N9",
+    "owned_city_ids": [
+      "castle_N9"
+    ],
+    "party_slots": 2,
+    "tier": 4,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_8",
+    "name": "Dvarroving",
+    "kingdom": "nord",
+    "initial_home_settlement": "castle_N4",
+    "owned_city_ids": [
+      "castle_N4"
+    ],
+    "party_slots": 1,
+    "tier": 1,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
+  },
+  {
+    "id": "clan_nord_9",
+    "name": "Visduring",
+    "kingdom": "nord",
+    "initial_home_settlement": "castle_N7",
+    "owned_city_ids": [
+      "castle_N5"
+    ],
+    "party_slots": 1,
+    "tier": 2,
+    "provenance": "Derived from War Sails 1.3.6 NavalDLC/ModuleData/clans.xml; SHA256 688ecc6046d0cdf3e092ae9669857ddbe26f2ac5695ea03251099c54172feb34"
   }
 ]

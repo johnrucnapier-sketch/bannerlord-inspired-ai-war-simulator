@@ -13,12 +13,13 @@ def map_hashes():
     if missing:raise ValueError('真实地图数据未安装：请按 training/realmap-v0.7.0/README.md 导入地图包；缺少 '+', '.join(missing))
     return {name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in DATA_FILES}
 
-MAP_ID='calradia_eight_v1'
+MAP_ID='calradia_nine_v1'
 NATIONS = (
     ('empire_w','西帝国','empire'), ('empire','北帝国','empire'),
     ('empire_s','南帝国','empire'), ('khuzait','库赛特','khuzait'),
     ('battania','巴丹尼亚','battania'), ('vlandia','瓦兰迪亚','vlandia'),
     ('sturgia','斯特吉亚','sturgia'), ('aserai','阿塞莱','aserai'),
+    ('nord','诺德','nord'),
 )
 
 LAND={1,2,3,4,5,6,15,16,17,20}
@@ -165,14 +166,14 @@ def initialize(w):
     clans=json.loads((ROOT/'clans.json').read_text(encoding='utf-8'))
     requested=w.cfg.get('nations',[row[0] for row in NATIONS])
     if not isinstance(requested,list) or len(requested)<2 or len(set(requested))!=len(requested) or any(k not in dict((r[0],r) for r in NATIONS) for k in requested):
-        raise ValueError('nations must contain 2–8 distinct supported kingdom IDs')
+        raise ValueError('nations must contain 2–9 distinct supported kingdom IDs')
     nations={k:i for i,k in enumerate(requested)}
     w.cfg['nations']=requested
     records={row[0]:row for row in NATIONS}
     w.nations={str(i):dict(id=i,kingdom=k,name=records[k][1],culture=records[k][2],region_index=next(j for j,r in enumerate(NATIONS) if r[0]==k)) for k,i in nations.items()}
     clans=[c for c in clans if c['kingdom'] in nations]
-    # Four cultures have source owner IDs but not verified clan names/homes.
-    # Preserve those IDs and disclose a deterministic scenario home, never a claimed canonical home.
+    # Placeholder path only for unexpected owner IDs still missing from clans.json.
+    # Nord now has verified NavalDLC clan records; do not invent names or homes here.
     existing={c['id'] for c in clans}
     for owner in sorted({p['owner_clan'] for p in points if p['kingdom'] in nations and p['kind']=='city'}-existing):
         owned=sorted((p for p in points if p['kind']=='city' and p['owner_clan']==owner),key=lambda p:(p['original_kind']!='town',p['id']))
@@ -226,3 +227,5 @@ def initialize(w):
     w.map_info=dict(id=MAP_ID,nations=[w.nations[str(i)]['name'] for i in range(len(nations))],nation_registry=w.nations,clans=w.map_clans,
                     bounds=[min(p['x'] for p in selected)*1000-10000,min(p['y'] for p in selected)*1000-10000,max(p['x'] for p in selected)*1000+10000,max(p['y'] for p in selected)*1000+10000],units_per_game_coordinate=1000,
                     boundary_policy='selected_nations_free_for_all; no_unselected_units')
+    from . import navy
+    if w.cfg.get('navy_enabled'):navy.attach(w)
